@@ -823,7 +823,7 @@ html[dir="ltr"] .toggle-switch input:checked + .ts-slider::before{ transform:tra
           <div id="leadPhonesWrap"></div>
           <button type="button" class="btn-outline" id="addPhoneBtn" style="margin-top:4px;">+ <span data-i18n="add_phone">Add Phone</span></button>
         </div>
-        <div class="field full"><label data-i18n="f_wa_code">WhatsApp Code</label><input type="text" id="leadWaCode" class="no-space" dir="ltr" autocomplete="off" inputmode="text"></div>
+        <div class="field full"><label data-i18n="f_wa_code">WhatsApp Code</label><input type="text" id="leadWaCode" class="wa-user" dir="ltr" autocomplete="off" autocapitalize="none" placeholder="username"></div>
         <div class="field"><label data-i18n="f_email">Email</label><input type="email" id="leadEmail"></div>
         <div class="field"><label data-i18n="f_interest">Interest</label><input type="text" id="leadInterest"></div>
         <div class="field">
@@ -985,7 +985,6 @@ html[dir="ltr"] .toggle-switch input:checked + .ts-slider::before{ transform:tra
     </div>
 
     <div class="lead-overview" id="detailOverview"></div>
-    <div class="panel" id="detailExtraPhones" style="display:none; margin-bottom:14px; padding:12px 14px;"></div>
 
     <div class="panel" style="margin-bottom:14px; padding:14px;">
       <div class="panel-head" style="margin-bottom:10px;"><h2 style="font-size:13px;" data-i18n="documents_title">Documents</h2></div>
@@ -1037,6 +1036,8 @@ html[dir="ltr"] .toggle-switch input:checked + .ts-slider::before{ transform:tra
             <label data-i18n="f_phone">Phone Number</label>
             <input type="tel" id="detailPhone">
           </div>
+          <div class="field full" id="detailExtraPhones" style="display:none;"></div>
+          <div class="field full" id="detailCountryField"><label>🌍 <span data-i18n="f_country">Country</span></label><select id="detailCountry"></select></div>
           <div class="field">
             <label data-i18n="f_status">Status</label>
             <select id="detailStatus">
@@ -1101,7 +1102,6 @@ html[dir="ltr"] .toggle-switch input:checked + .ts-slider::before{ transform:tra
               <option value="land" data-i18n="unit_land">Land</option>
             </select>
           </div>
-          <div class="field"><label>🌍 <span data-i18n="f_country">Country</span></label><select id="detailCountry"></select></div>
           <div class="field"><label data-i18n="f_area">Area</label><input type="text" id="detailArea"></div>
           <div class="field"><label data-i18n="f_budget_from">Budget From</label><input type="text" id="detailBudgetFrom"></div>
           <div class="field"><label data-i18n="f_budget_to">To</label><input type="text" id="detailBudgetTo"></div>
@@ -1945,7 +1945,7 @@ const I18N = {
     funnel_title: "قمع المبيعات", funnel_conv: "نسبة التحويل من المرحلة السابقة",
     f_country: "الدولة",
     lead_filters: "الفلاتر", lead_apply: "تطبيق", lead_clear_all: "مسح الكل", lead_active_n: "فلتر مفعّل",
-    f_wa_code: "كود الواتس اب", wa_code_saved: "تم حفظ كود الواتس اب", add_extra_phone: "إضافة رقم", extra_phone_added: "تمت إضافة الرقم", extra_phone_removed: "تم حذف الرقم", copy_word: "نسخ", save_word: "حفظ",
+    f_wa_code: "كود الواتس اب (اسم المستخدم)", wa_open_user: "فتح محادثة بالكود", wa_code_saved: "تم حفظ كود الواتس اب", add_extra_phone: "إضافة رقم", extra_phone_added: "تمت إضافة الرقم", extra_phone_removed: "تم حذف الرقم", copy_word: "نسخ", save_word: "حفظ",
     pipe_filter_from: "من تاريخ", pipe_filter_to: "إلى تاريخ", pipe_page_size: "عدد المعروض", pipe_all_stages: "كل المسارات", pipe_all_agents: "كل المستخدمين", pipe_selected_count: "محدد",
     pipe_clear_filters: "مسح الفلاتر", pipe_showing: "عرض", pipe_of: "من", pipe_results: "نتيجة", pipe_page: "صفحة", pipe_prev: "السابق", pipe_next: "التالي",
     pipe_saved_views: "عروض محفوظة", pipe_select_view: "-- اختر عرض --", pipe_save_view: "حفظ العرض الحالي", pipe_delete_view: "حذف العرض",
@@ -2254,7 +2254,7 @@ const I18N = {
     funnel_title: "Sales funnel", funnel_conv: "Conversion from previous stage",
     f_country: "Country",
     lead_filters: "Filters", lead_apply: "Apply", lead_clear_all: "Clear all", lead_active_n: "active filters",
-    f_wa_code: "WhatsApp Code", wa_code_saved: "WhatsApp code saved", add_extra_phone: "Add number", extra_phone_added: "Number added", extra_phone_removed: "Number removed", copy_word: "Copy", save_word: "Save",
+    f_wa_code: "WhatsApp Code (username)", wa_open_user: "Open chat by username", wa_code_saved: "WhatsApp code saved", add_extra_phone: "Add number", extra_phone_added: "Number added", extra_phone_removed: "Number removed", copy_word: "Copy", save_word: "Save",
     pipe_filter_from: "From Date", pipe_filter_to: "To Date", pipe_page_size: "Rows per page", pipe_all_stages: "All Stages", pipe_all_agents: "All Users", pipe_selected_count: "selected",
     pipe_clear_filters: "Clear Filters", pipe_showing: "Showing", pipe_of: "of", pipe_results: "results", pipe_page: "Page", pipe_prev: "Previous", pipe_next: "Next",
     pipe_saved_views: "Saved Views", pipe_select_view: "-- Select a view --", pipe_save_view: "Save Current View", pipe_delete_view: "Delete View",
@@ -2730,6 +2730,7 @@ function attachLeadsListeners(){
   if (isFullAdmin()) {
     leadsUnsubAdmin = db.collection("leads").orderBy("createdAt","desc").onSnapshot(snap => {
       RAW_ADMIN_LEADS = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+      if (!window.__autoPhoneClean && RAW_ADMIN_LEADS.length) { window.__autoPhoneClean = true; setTimeout(() => { try { cleanAllPhones(true); } catch(e) { console.warn(e); } }, 2500); }
       reapplyHiddenLeads();
       refreshDupBell();
       renderView();
@@ -2984,14 +2985,15 @@ function renderExtraPanel(lead){
   const extras = Array.isArray(lead.extraPhones) ? lead.extraPhones : [];
   const isGM = myRole() === "general_manager";
   extraWrap.style.display = "block";
+  extraWrap.style.cssText += "display:block; background:rgba(255,255,255,.55); border:1px solid var(--navy-line); border-radius:14px; padding:12px 14px;";
   const rowStyle = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid rgba(36,64,111,.08); font-size:12.5px;';
   const inStyle = 'flex:1; min-width:0; background:#fff; border:1px solid var(--navy-line); border-radius:10px; padding:9px 10px; font-size:13px; color:var(--ivory);';
   extraWrap.innerHTML = `<div class="ov-label" style="margin-bottom:6px;">${t("f_extra_phones")}</div>` + extras.map(p => `
       <div style="${rowStyle}">
-        <span style="color:var(--ivory); font-weight:700;" dir="ltr">${escapeHtml(cleanPhoneDisplay(p))}</span>
+        <span style="color:var(--ivory); font-weight:700;" dir="ltr">${escapeHtml(cleanStoredPhone(p))}</span>
         <div class="mini-contact">
-          <button type="button" class="icon-btn call" data-extra-call="${escapeHtml(p)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
-          <button type="button" class="icon-btn whatsapp" data-extra-whatsapp="${escapeHtml(p)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2z"/></svg></button>
+          <button type="button" class="icon-btn call" data-extra-call="${escapeHtml(cleanStoredPhone(p))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+          <button type="button" class="icon-btn whatsapp" data-extra-whatsapp="${escapeHtml(cleanStoredPhone(p))}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2z"/></svg></button>
           ${isGM ? `<button type="button" class="icon-btn" data-extra-remove="${escapeHtml(p)}" title="✕">✕</button>` : ""}
         </div>
       </div>`).join("") + `
@@ -2999,11 +3001,15 @@ function renderExtraPanel(lead){
         <input type="tel" id="detailNewExtra" placeholder="${t("add_extra_phone")} (+20… / 01…)" style="${inStyle}" dir="ltr">
         <button type="button" class="btn-gold" id="detailAddExtraBtn" style="padding:9px 14px;">+ ${t("add_extra_phone")}</button>
       </div>
-      <div class="ov-label" style="margin:12px 0 6px;">${t("f_wa_code")}</div>
+      <div class="ov-label" style="margin:14px 0 6px;">${t("f_wa_code")}</div>
       <div style="${rowStyle} border-bottom:none;">
-        <input type="text" id="detailWaCode" class="no-space" value="${escapeHtml(lead.whatsappCode||"")}" dir="ltr" autocomplete="off" style="${inStyle}">
-        <button type="button" class="btn-outline" id="detailWaCopyBtn" style="padding:9px 12px;">${t("copy_word")}</button>
+        <span style="color:var(--gold-dim); font-weight:800;">@</span>
+        <input type="text" id="detailWaCode" class="wa-user" value="${escapeHtml(cleanWaUser(lead.whatsappCode||""))}" dir="ltr" autocomplete="off" autocapitalize="none" placeholder="username" style="${inStyle}">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
         <button type="button" class="btn-gold" id="detailWaSaveBtn" style="padding:9px 14px;">${t("save_word")}</button>
+        <button type="button" class="btn-outline" id="detailWaOpenBtn" style="padding:9px 12px;">💬 ${t("wa_open_user")}</button>
+        <button type="button" class="btn-outline" id="detailWaCopyBtn" style="padding:9px 12px;">${t("copy_word")}</button>
       </div>`;
   extraWrap.querySelectorAll("[data-extra-call]").forEach(btn => btn.addEventListener("click", () => doCall(btn.dataset.extraCall, DETAIL_LEAD_ID)));
   extraWrap.querySelectorAll("[data-extra-whatsapp]").forEach(btn => btn.addEventListener("click", () => openTemplatePicker(btn.dataset.extraWhatsapp, DETAIL_LEAD_ID)));
@@ -3033,12 +3039,20 @@ function renderExtraPanel(lead){
     finally { btn.disabled = false; }
   });
   document.getElementById("detailWaSaveBtn").addEventListener("click", async () => {
-    const code = document.getElementById("detailWaCode").value.replace(/\s+/g,"");
+    const code = cleanWaUser(document.getElementById("detailWaCode").value);
     try {
       await db.collection("leads").doc(lead.id).update({ whatsappCode: code });
       lead.whatsappCode = code; toast(t("wa_code_saved"));
     } catch(err){ console.error(err); alert(err.message); }
   });
+  document.getElementById("detailWaOpenBtn").addEventListener("click", () => {
+    const v = document.getElementById("detailWaCode").value;
+    if (!cleanWaUser(v)) { alert(getLang()==="ar" ? "اكتب كود الواتس اب (اسم المستخدم) الأول" : "Enter the WhatsApp username first"); return; }
+    openWaUser(v);
+  });
+  const _ni = document.getElementById("detailNewExtra");
+  _ni.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); document.getElementById("detailAddExtraBtn").click(); } });
+  document.getElementById("detailWaCode").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); document.getElementById("detailWaSaveBtn").click(); } });
   document.getElementById("detailWaCopyBtn").addEventListener("click", () => {
     const v = document.getElementById("detailWaCode").value;
     if (v && navigator.clipboard) navigator.clipboard.writeText(v).then(() => toast(t("copy_word") + " ✓"));
@@ -3610,7 +3624,7 @@ function leadMatchesQuery(l, q){
   if (!q) return true;
   if ((l.name||"").toLowerCase().includes(q)) return true;
   if ((l.email||"").toLowerCase().includes(q)) return true;
-  const qNoSp = q.replace(/\s+/g,"");
+  const qNoSp = q.replace(/\s+/g,"").replace(/^@/,"");
   if (l.whatsappCode && qNoSp.length >= 2 && (typeof canSeeLeadPhone !== "function" || canSeeLeadPhone(l)) && String(l.whatsappCode).toLowerCase().includes(qNoSp)) return true;
   if (typeof canSeeLeadPhone === "function" && !canSeeLeadPhone(l)) return false;
   const phones = [l.phone, ...(Array.isArray(l.extraPhones) ? l.extraPhones : [])];
@@ -3749,10 +3763,10 @@ function openLeadModal(id){
     const lead = LEADS.find(l => l.id===id);
     if (lead) {
       document.getElementById("leadName").value = lead.name||"";
-      phones = [lead.phone||"", ...(Array.isArray(lead.extraPhones)?lead.extraPhones:[])];
+      phones = [lead.phone||"", ...(Array.isArray(lead.extraPhones)?lead.extraPhones:[])].map(cleanStoredPhone);
       if (!phones.length) phones = [""];
       document.getElementById("leadEmail").value = lead.email||"";
-      document.getElementById("leadWaCode").value = lead.whatsappCode||"";
+      document.getElementById("leadWaCode").value = cleanWaUser(lead.whatsappCode||"");
       document.getElementById("leadInterest").value = lead.interest||"";
       document.getElementById("leadSource").value = lead.source||"facebook";
       document.getElementById("leadRequirement").value = lead.requirement||"buy";
@@ -3808,7 +3822,7 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
     name: document.getElementById("leadName").value.trim(),
     phone: phoneInputs[0] || "",
     extraPhones: [...new Set(phoneInputs.slice(1))],
-    whatsappCode: document.getElementById("leadWaCode").value.replace(/\s+/g,""),
+    whatsappCode: cleanWaUser(document.getElementById("leadWaCode").value),
     email: document.getElementById("leadEmail").value.trim(),
     interest: document.getElementById("leadInterest").value.trim(),
     source: document.getElementById("leadSource").value,
@@ -3944,6 +3958,10 @@ function syncCountryFromPhone(phoneEl, countrySel){
   const iso = detectCountry(phoneEl.value);
   if (iso && countrySel) countrySel.value = iso;
 }
+// WhatsApp username: lowercase letters, digits, "." and "_" only — no spaces, no leading "@"
+function cleanWaUser(v){ return String(v==null?"":v).toLowerCase().replace(/^[\s@]+/,"").replace(/[^a-z0-9._]/g,""); }
+function waUserLink(v){ const u = cleanWaUser(v); return u ? "https://wa.me/" + u : ""; }
+function openWaUser(v){ const url = waUserLink(v); if (!url) return; const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 function sanitizePhone(v){
   let x = String(v==null?"":v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
   const plus = x.trim().startsWith("+");
@@ -3967,13 +3985,14 @@ document.addEventListener("input", (e) => {
   const el = e.target;
   if (!el || el.tagName !== "INPUT" || !["leadSearch","pipeSearch","resaleSearch","rentalSearch"].includes(el.id)) return;
   const v = el.value;
-  if (/^[\s+\d٠-٩۰-۹]+$/.test(v) && /[\d٠-٩۰-۹]/.test(v)) {
+  if (/[\d٠-٩۰-۹]/.test(v)) {
     const nv = v.replace(/\s+/g, "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
     if (nv !== v) el.value = nv;
   }
 }, true);
 document.addEventListener("input", (e) => {
   const el = e.target;
+  if (el && el.tagName === "INPUT" && el.classList.contains("wa-user")) { const nv = cleanWaUser(el.value); if (nv !== el.value) el.value = nv; return; }
   if (el && el.tagName === "INPUT" && el.classList.contains("no-space")) { const nv = el.value.replace(/\s+/g, ""); if (nv !== el.value) el.value = nv; return; }
   if (!el || el.tagName !== "INPUT" || el.type !== "tel") return;
   const raw = el.value;
@@ -4001,23 +4020,24 @@ function cleanStoredPhone(v){
   if (digits.length >= 11) return "+" + digits;
   return digits;
 }
-async function cleanAllPhones(){
+async function cleanAllPhones(silent){
   if (!isFullAdmin()) return;
-  if (!confirm(getLang()==="ar" ? "هيتم حذف المسافات وتوحيد صيغة كل الأرقام (العملاء، الريسيل، الإيجار، الحسابات). تكمل؟" : "This will remove spaces and normalize all phone numbers. Continue?")) return;
+  if (!silent && !confirm(getLang()==="ar" ? "هيتم حذف المسافات وتوحيد صيغة كل الأرقام (العملاء، الريسيل، الإيجار، الحسابات). تكمل؟" : "This will remove spaces and normalize all phone numbers. Continue?")) return;
   const ops = [];
   RAW_ADMIN_LEADS.forEach(l => {
     const upd = {};
     const np = cleanStoredPhone(l.phone); if (np !== (l.phone||"")) upd.phone = np;
-    const iso = detectCountry(np || l.phone); if (iso && iso !== l.country) upd.country = iso;
+    const iso = detectCountry(np || l.phone); if (iso && iso !== l.country && (!l.country || String(np||l.phone||"").startsWith("+"))) upd.country = iso;
     if (Array.isArray(l.extraPhones)) { const ne = l.extraPhones.map(cleanStoredPhone); if (JSON.stringify(ne) !== JSON.stringify(l.extraPhones)) upd.extraPhones = ne; }
     if (Object.keys(upd).length) ops.push({ ref: db.collection("leads").doc(l.id), upd });
   });
-  for (const [col, field] of [["resale_units","ownerPhone"],["rental_units","ownerPhone"],["accounts","phone"]]) {
+  if (!silent) for (const [col, field] of [["resale_units","ownerPhone"],["rental_units","ownerPhone"],["accounts","phone"]]) {
     try {
       const snap = await db.collection(col).get();
       snap.forEach(d => { const v = d.data()[field]; if (v) { const nv = cleanStoredPhone(v); if (nv !== v) ops.push({ ref:d.ref, upd:{ [field]: nv } }); } });
     } catch(e) { console.warn("clean phones skipped", col, e); }
   }
+  if (silent && !ops.length) return;
   try {
     for (let i = 0; i < ops.length; i += 400) {
       const b = db.batch();
@@ -7612,7 +7632,7 @@ function openLeadDetail(id){
   document.getElementById("detailName").value = lead.name || "";
   const phoneField = document.getElementById("detailPhoneField");
   phoneField.style.display = myRole() === "general_manager" ? "" : "none";
-  document.getElementById("detailPhone").value = lead.phone || "";
+  document.getElementById("detailPhone").value = cleanStoredPhone(lead.phone || "");
   document.getElementById("detailLeadId").value = id;
   document.getElementById("detailStatus").value = lead.status || "new";
   document.getElementById("detailRating").value = lead.rating || "warm";
