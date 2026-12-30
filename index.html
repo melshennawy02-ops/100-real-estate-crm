@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>100% Real Estate — CRM</title>
 <style>
 /* =========================================================
@@ -751,6 +752,7 @@ html[dir="ltr"] .toggle-switch input:checked + .ts-slider::before{ transform:tra
         </div>
       </div>
       <button class="logout-btn" id="logoutBtn" data-i18n="logout">Logout</button>
+      <div id="appVersion" style="text-align:center; font-size:10px; opacity:.55; margin-top:8px; direction:ltr;">v2026.12.30-21:25</div>
     </div>
   </aside>
 
@@ -1666,6 +1668,10 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+// Speed: auto-detect long-polling (fixes stalled WebChannel on mobile/proxy networks) + local IndexedDB cache
+// so leads/tasks open instantly from the device and only the changes are downloaded.
+try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch(e) { console.warn("firestore settings", e); }
+try { db.enablePersistence({ synchronizeTabs: true }).catch(e => console.warn("offline cache unavailable:", e && e.code)); } catch(e) { console.warn("persistence", e); }
 const storage = firebase.storage();
 
 /* =========================================================
