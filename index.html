@@ -323,8 +323,9 @@ tbody tr:last-child td{ border-bottom:none; }
 .modal-head h3{ font-size:17px; font-weight:800; color:var(--gold-bright); }
 .modal-close{ width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.5); border:1px solid var(--navy-line); color:var(--slate); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
 .modal-close:hover{ color:var(--ivory); border-color:var(--gold); }
-.form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
 .form-grid .full{ grid-column:1/-1; }
+.form-grid > .field{ min-width:0; }
 .modal-actions{ display:flex; gap:10px; margin-top:22px; }
 .modal-actions button{ flex:1; }
 
@@ -351,7 +352,7 @@ tbody tr:last-child td{ border-bottom:none; }
   .sidebar.open{ transform:translateX(0); }
   html[dir="rtl"] .sidebar.open{ transform:translateX(0); }
   .stat-grid{ grid-template-columns:repeat(2,1fr); }
-  .form-grid{ grid-template-columns:1fr; }
+  .form-grid{ grid-template-columns:minmax(0,1fr); }
   .content{ padding:18px 18px 90px; }
   .topbar{ padding:14px 18px; }
   .menu-btn{ display:flex !important; }
@@ -460,6 +461,10 @@ html[dir="ltr"] .toggle-switch input:checked + .ts-slider::before{ transform:tra
 .phone-row{ display:flex; gap:8px; margin-bottom:8px; }
 .phone-row input{ flex:1; }
 .phone-row .remove-phone-btn{ width:38px; height:38px; flex-shrink:0; }
+.field .phone-row{ display:flex; align-items:center; gap:8px; }
+.field .phone-row .dial-select{ flex:0 0 86px !important; width:86px !important; min-width:0 !important; padding-inline:6px !important; font-size:13px; text-align:center; }
+.field .phone-row .phone-input{ flex:1 1 auto !important; width:auto !important; min-width:0 !important; direction:ltr; text-align:left; }
+.field .phone-row .remove-phone-btn{ flex:0 0 38px; }
 .row-name-link{ cursor:pointer; color:var(--gold-bright); font-weight:700; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:2px; }
 .row-name-link:hover{ color:var(--gold); text-decoration-style:solid; }
 .mini-contact{ display:flex; gap:6px; }
@@ -818,6 +823,7 @@ html[dir="ltr"] .toggle-switch input:checked + .ts-slider::before{ transform:tra
           <div id="leadPhonesWrap"></div>
           <button type="button" class="btn-outline" id="addPhoneBtn" style="margin-top:4px;">+ <span data-i18n="add_phone">Add Phone</span></button>
         </div>
+        <div class="field full"><label data-i18n="f_wa_code">WhatsApp Code</label><input type="text" id="leadWaCode" class="no-space" dir="ltr" autocomplete="off" inputmode="text"></div>
         <div class="field"><label data-i18n="f_email">Email</label><input type="email" id="leadEmail"></div>
         <div class="field"><label data-i18n="f_interest">Interest</label><input type="text" id="leadInterest"></div>
         <div class="field">
@@ -1939,6 +1945,7 @@ const I18N = {
     funnel_title: "قمع المبيعات", funnel_conv: "نسبة التحويل من المرحلة السابقة",
     f_country: "الدولة",
     lead_filters: "الفلاتر", lead_apply: "تطبيق", lead_clear_all: "مسح الكل", lead_active_n: "فلتر مفعّل",
+    f_wa_code: "كود الواتس اب", wa_code_saved: "تم حفظ كود الواتس اب", add_extra_phone: "إضافة رقم", extra_phone_added: "تمت إضافة الرقم", extra_phone_removed: "تم حذف الرقم", copy_word: "نسخ", save_word: "حفظ",
     pipe_filter_from: "من تاريخ", pipe_filter_to: "إلى تاريخ", pipe_page_size: "عدد المعروض", pipe_all_stages: "كل المسارات", pipe_all_agents: "كل المستخدمين", pipe_selected_count: "محدد",
     pipe_clear_filters: "مسح الفلاتر", pipe_showing: "عرض", pipe_of: "من", pipe_results: "نتيجة", pipe_page: "صفحة", pipe_prev: "السابق", pipe_next: "التالي",
     pipe_saved_views: "عروض محفوظة", pipe_select_view: "-- اختر عرض --", pipe_save_view: "حفظ العرض الحالي", pipe_delete_view: "حذف العرض",
@@ -2247,6 +2254,7 @@ const I18N = {
     funnel_title: "Sales funnel", funnel_conv: "Conversion from previous stage",
     f_country: "Country",
     lead_filters: "Filters", lead_apply: "Apply", lead_clear_all: "Clear all", lead_active_n: "active filters",
+    f_wa_code: "WhatsApp Code", wa_code_saved: "WhatsApp code saved", add_extra_phone: "Add number", extra_phone_added: "Number added", extra_phone_removed: "Number removed", copy_word: "Copy", save_word: "Save",
     pipe_filter_from: "From Date", pipe_filter_to: "To Date", pipe_page_size: "Rows per page", pipe_all_stages: "All Stages", pipe_all_agents: "All Users", pipe_selected_count: "selected",
     pipe_clear_filters: "Clear Filters", pipe_showing: "Showing", pipe_of: "of", pipe_results: "results", pipe_page: "Page", pipe_prev: "Previous", pipe_next: "Next",
     pipe_saved_views: "Saved Views", pipe_select_view: "-- Select a view --", pipe_save_view: "Save Current View", pipe_delete_view: "Delete View",
@@ -2555,6 +2563,7 @@ document.getElementById("publicLeadForm").addEventListener("submit", async (e) =
     await db.collection("leads").add({
       name: document.getElementById("pfName").value.trim(),
       phone: finalizePhone(document.getElementById("pfPhone").value),
+      country: detectCountry(finalizePhone(document.getElementById("pfPhone").value)),
       interest: document.getElementById("pfInterest").value.trim(),
       source: PUBLIC_FORM_SOURCE,
       campaign: PUBLIC_FORM_CAMPAIGN,
@@ -2968,6 +2977,73 @@ function renderView(immediate){
   }, 250);
 }
 function flushPendingRender(){ if (RENDER_PENDING && !isHeavyModalOpen()) { RENDER_PENDING = false; renderViewNow(); } }
+function renderExtraPanel(lead){
+  const extraWrap = document.getElementById("detailExtraPhones");
+  if (!extraWrap) return;
+  if (!canSeeLeadPhone(lead)) { extraWrap.style.display = "none"; extraWrap.innerHTML = ""; return; }
+  const extras = Array.isArray(lead.extraPhones) ? lead.extraPhones : [];
+  const isGM = myRole() === "general_manager";
+  extraWrap.style.display = "block";
+  const rowStyle = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid rgba(36,64,111,.08); font-size:12.5px;';
+  const inStyle = 'flex:1; min-width:0; background:#fff; border:1px solid var(--navy-line); border-radius:10px; padding:9px 10px; font-size:13px; color:var(--ivory);';
+  extraWrap.innerHTML = `<div class="ov-label" style="margin-bottom:6px;">${t("f_extra_phones")}</div>` + extras.map(p => `
+      <div style="${rowStyle}">
+        <span style="color:var(--ivory); font-weight:700;" dir="ltr">${escapeHtml(cleanPhoneDisplay(p))}</span>
+        <div class="mini-contact">
+          <button type="button" class="icon-btn call" data-extra-call="${escapeHtml(p)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+          <button type="button" class="icon-btn whatsapp" data-extra-whatsapp="${escapeHtml(p)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2z"/></svg></button>
+          ${isGM ? `<button type="button" class="icon-btn" data-extra-remove="${escapeHtml(p)}" title="✕">✕</button>` : ""}
+        </div>
+      </div>`).join("") + `
+      <div style="${rowStyle} border-bottom:none; margin-top:6px;">
+        <input type="tel" id="detailNewExtra" placeholder="${t("add_extra_phone")} (+20… / 01…)" style="${inStyle}" dir="ltr">
+        <button type="button" class="btn-gold" id="detailAddExtraBtn" style="padding:9px 14px;">+ ${t("add_extra_phone")}</button>
+      </div>
+      <div class="ov-label" style="margin:12px 0 6px;">${t("f_wa_code")}</div>
+      <div style="${rowStyle} border-bottom:none;">
+        <input type="text" id="detailWaCode" class="no-space" value="${escapeHtml(lead.whatsappCode||"")}" dir="ltr" autocomplete="off" style="${inStyle}">
+        <button type="button" class="btn-outline" id="detailWaCopyBtn" style="padding:9px 12px;">${t("copy_word")}</button>
+        <button type="button" class="btn-gold" id="detailWaSaveBtn" style="padding:9px 14px;">${t("save_word")}</button>
+      </div>`;
+  extraWrap.querySelectorAll("[data-extra-call]").forEach(btn => btn.addEventListener("click", () => doCall(btn.dataset.extraCall, DETAIL_LEAD_ID)));
+  extraWrap.querySelectorAll("[data-extra-whatsapp]").forEach(btn => btn.addEventListener("click", () => openTemplatePicker(btn.dataset.extraWhatsapp, DETAIL_LEAD_ID)));
+  extraWrap.querySelectorAll("[data-extra-remove]").forEach(btn => btn.addEventListener("click", async () => {
+    try {
+      await db.collection("leads").doc(lead.id).update({ extraPhones: firebase.firestore.FieldValue.arrayRemove(btn.dataset.extraRemove) });
+      lead.extraPhones = extras.filter(x => x !== btn.dataset.extraRemove);
+      renderExtraPanel(lead); toast(t("extra_phone_removed"));
+    } catch(err){ console.error(err); alert(err.message); }
+  }));
+  document.getElementById("detailAddExtraBtn").addEventListener("click", async () => {
+    const inp = document.getElementById("detailNewExtra");
+    const num = finalizePhone(inp.value);
+    if (!num) return;
+    if (num.replace(/\D/g,"").length < 8) { alert(getLang()==="ar" ? "رقم الهاتف غير صحيح" : "Invalid phone number"); return; }
+    const all = [lead.phone, ...extras].map(normalizePhone);
+    if (all.includes(normalizePhone(num))) { alert(getLang()==="ar" ? "الرقم ده مسجل بالفعل للعميل" : "This number is already on the lead"); return; }
+    const btn = document.getElementById("detailAddExtraBtn"); btn.disabled = true;
+    try {
+      const dup = await checkDuplicatePhone(num);
+      if (dup && dup.leadId !== lead.id) { showDuplicateBlockModal(dup); return; }
+      await db.collection("leads").doc(lead.id).update({ extraPhones: firebase.firestore.FieldValue.arrayUnion(num) });
+      lead.extraPhones = [...extras, num];
+      await logActivity(lead.id, "updated", `${t("f_extra_phones")}: +${num}`);
+      renderExtraPanel(lead); toast(t("extra_phone_added"));
+    } catch(err){ console.error(err); alert(err.message); }
+    finally { btn.disabled = false; }
+  });
+  document.getElementById("detailWaSaveBtn").addEventListener("click", async () => {
+    const code = document.getElementById("detailWaCode").value.replace(/\s+/g,"");
+    try {
+      await db.collection("leads").doc(lead.id).update({ whatsappCode: code });
+      lead.whatsappCode = code; toast(t("wa_code_saved"));
+    } catch(err){ console.error(err); alert(err.message); }
+  });
+  document.getElementById("detailWaCopyBtn").addEventListener("click", () => {
+    const v = document.getElementById("detailWaCode").value;
+    if (v && navigator.clipboard) navigator.clipboard.writeText(v).then(() => toast(t("copy_word") + " ✓"));
+  });
+}
 function enhanceTables(root){
   (root || document).querySelectorAll(".content .table-scroll table:not(.rt)").forEach(tb => {
     const heads = Array.from(tb.querySelectorAll("thead th")).map(th => th.textContent.trim());
@@ -3534,6 +3610,8 @@ function leadMatchesQuery(l, q){
   if (!q) return true;
   if ((l.name||"").toLowerCase().includes(q)) return true;
   if ((l.email||"").toLowerCase().includes(q)) return true;
+  const qNoSp = q.replace(/\s+/g,"");
+  if (l.whatsappCode && qNoSp.length >= 2 && (typeof canSeeLeadPhone !== "function" || canSeeLeadPhone(l)) && String(l.whatsappCode).toLowerCase().includes(qNoSp)) return true;
   if (typeof canSeeLeadPhone === "function" && !canSeeLeadPhone(l)) return false;
   const phones = [l.phone, ...(Array.isArray(l.extraPhones) ? l.extraPhones : [])];
   return phones.some(ph => phoneMatchesQuery(ph, q));
@@ -3663,6 +3741,8 @@ function openLeadModal(id){
   const form = document.getElementById("leadForm");
   form.reset();
   document.getElementById("leadId").value = id || "";
+  document.getElementById("leadWaCode").value = "";
+  document.getElementById("leadCountry").innerHTML = countryOptionsHtml("", "—");
   document.getElementById("leadModalTitle").textContent = id ? t("modal_edit_lead") : t("modal_add_lead");
   let phones = [""];
   if (id) {
@@ -3672,6 +3752,7 @@ function openLeadModal(id){
       phones = [lead.phone||"", ...(Array.isArray(lead.extraPhones)?lead.extraPhones:[])];
       if (!phones.length) phones = [""];
       document.getElementById("leadEmail").value = lead.email||"";
+      document.getElementById("leadWaCode").value = lead.whatsappCode||"";
       document.getElementById("leadInterest").value = lead.interest||"";
       document.getElementById("leadSource").value = lead.source||"facebook";
       document.getElementById("leadRequirement").value = lead.requirement||"buy";
@@ -3698,8 +3779,9 @@ function openLeadModal(id){
   phones.forEach((p,i) => addPhoneRow(p, i===0));
   const lockPhones = !!id && myRole() !== "general_manager";
   wrap.querySelectorAll(".phone-input").forEach(inp => { inp.disabled = lockPhones; });
+  wrap.querySelectorAll(".dial-select").forEach(sel => { sel.disabled = lockPhones; });
   wrap.querySelectorAll(".remove-phone-btn").forEach(b => { b.style.display = lockPhones ? "none" : ""; });
-  document.getElementById("addPhoneBtn").style.display = lockPhones ? "none" : "";
+  document.getElementById("addPhoneBtn").style.display = "";
   document.getElementById("leadModal").classList.add("show");
 }
 function addPhoneRow(value, isPrimary){
@@ -3725,7 +3807,8 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
   const data = {
     name: document.getElementById("leadName").value.trim(),
     phone: phoneInputs[0] || "",
-    extraPhones: phoneInputs.slice(1),
+    extraPhones: [...new Set(phoneInputs.slice(1))],
+    whatsappCode: document.getElementById("leadWaCode").value.replace(/\s+/g,""),
     email: document.getElementById("leadEmail").value.trim(),
     interest: document.getElementById("leadInterest").value.trim(),
     source: document.getElementById("leadSource").value,
@@ -3755,7 +3838,19 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
       const existing = LEADS.find(l => l.id === id) || {};
       const isGM = myRole() === "general_manager";
       const phoneChanged = isGM && data.phone && normalizePhone(data.phone) !== normalizePhone(existing.phone);
-      if (!isGM) { delete data.phone; delete data.extraPhones; }
+      if (!isGM) {
+        delete data.phone;
+        // non-GM may only ADD numbers; existing ones are kept as they were
+        const oldExtras = Array.isArray(existing.extraPhones) ? existing.extraPhones : [];
+        data.extraPhones = [...new Set([...oldExtras, ...data.extraPhones])];
+        if (!canBulkReassign()) Object.keys(data).forEach(k => { if (!["status","project","extraPhones","whatsappCode"].includes(k)) delete data[k]; });
+      }
+      const oldAll = [existing.phone, ...(Array.isArray(existing.extraPhones) ? existing.extraPhones : [])].map(normalizePhone);
+      for (const ph of (data.extraPhones || [])) {
+        if (oldAll.includes(normalizePhone(ph))) continue;
+        const dupx = await checkDuplicatePhone(ph);
+        if (dupx && dupx.leadId !== id) { showDuplicateBlockModal(dupx); return; }
+      }
       if (phoneChanged) {
         const dup = await checkDuplicatePhone(data.phone);
         if (dup && dup.leadId !== id) { showDuplicateBlockModal(dup); return; }
@@ -3764,8 +3859,8 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
       if (phoneChanged) await migratePhoneIndex(existing.phone, data.phone, id, existing);
       toast(t("toast_updated"));
     } else {
-      if (data.phone) {
-        const dup = await checkDuplicatePhone(data.phone);
+      for (const ph of [data.phone, ...(data.extraPhones||[])].filter(Boolean)) {
+        const dup = await checkDuplicatePhone(ph);
         if (dup) { showDuplicateBlockModal(dup); return; }
       }
       data.agentId = CURRENT_USER.uid; data.agentEmail = CURRENT_USER.email;
@@ -3855,6 +3950,7 @@ function sanitizePhone(v){
   x = x.replace(/\D/g,"");
   if (!x) return plus ? "+" : "";
   if (plus) return "+" + x;
+  if (x.startsWith("00")) return x.length > 2 ? "+" + x.slice(2) : "+";
   if (x.startsWith("0")) return x;
   return "+" + x;
 }
@@ -3866,8 +3962,19 @@ function finalizePhone(v){
   if (!stripped.trim().startsWith("+") && /^1[0125]\d{8}$/.test(stripped.replace(/\D/g,""))) return "0" + stripped.replace(/\D/g,"");
   return out;
 }
+// Search boxes: when what's typed is a phone number (digits / +), remove spaces right away; names keep their spaces
 document.addEventListener("input", (e) => {
   const el = e.target;
+  if (!el || el.tagName !== "INPUT" || !["leadSearch","pipeSearch","resaleSearch","rentalSearch"].includes(el.id)) return;
+  const v = el.value;
+  if (/^[\s+\d٠-٩۰-۹]+$/.test(v) && /[\d٠-٩۰-۹]/.test(v)) {
+    const nv = v.replace(/\s+/g, "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+    if (nv !== v) el.value = nv;
+  }
+}, true);
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el && el.tagName === "INPUT" && el.classList.contains("no-space")) { const nv = el.value.replace(/\s+/g, ""); if (nv !== el.value) el.value = nv; return; }
   if (!el || el.tagName !== "INPUT" || el.type !== "tel") return;
   const raw = el.value;
   const plain = String(raw).replace(/\s/g,"");
@@ -3901,6 +4008,7 @@ async function cleanAllPhones(){
   RAW_ADMIN_LEADS.forEach(l => {
     const upd = {};
     const np = cleanStoredPhone(l.phone); if (np !== (l.phone||"")) upd.phone = np;
+    const iso = detectCountry(np || l.phone); if (iso && iso !== l.country) upd.country = iso;
     if (Array.isArray(l.extraPhones)) { const ne = l.extraPhones.map(cleanStoredPhone); if (JSON.stringify(ne) !== JSON.stringify(l.extraPhones)) upd.extraPhones = ne; }
     if (Object.keys(upd).length) ops.push({ ref: db.collection("leads").doc(l.id), upd });
   });
@@ -4176,7 +4284,7 @@ function renderDupNotifList(){
     return `
     <div class="panel" style="margin-bottom:12px; padding:14px;" data-dup-group="${phone}">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div style="font-weight:800; color:var(--gold-bright); font-size:13px;">${escapeHtml(phone)}</div>
+        <div style="font-weight:800; color:var(--gold-bright); font-size:13px;">${escapeHtml(cleanPhoneDisplay(phone))}</div>
         <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--slate); cursor:pointer;">
           <input type="checkbox" class="dup-select-all" data-group="${phone}"> ${t("dup_select_all")}
         </label>
@@ -7514,7 +7622,8 @@ function openLeadDetail(id){
   document.getElementById("detailProject").value = lead.project || "";
   document.getElementById("detailCampaign").value = lead.campaign || "";
   document.getElementById("detailUnitType").value = lead.unitType || "apartment";
-  document.getElementById("detailCountry").innerHTML = countryOptionsHtml(lead.country || detectCountry(lead.phone), "—");
+  document.getElementById("detailCountry").innerHTML = countryOptionsHtml(detectCountry(lead.phone) || lead.country, "—");
+  { const dp = document.getElementById("detailPhone"); if (!dp._cs) { dp._cs = 1; dp.addEventListener("input", () => syncCountryFromPhone(dp, document.getElementById("detailCountry"))); } }
   document.getElementById("detailArea").value = lead.area || "";
   document.getElementById("detailBudgetFrom").value = lead.budgetFrom || "";
   document.getElementById("detailBudgetTo").value = lead.budgetTo || "";
@@ -7564,6 +7673,7 @@ function renderDetailOverview(lead){
   const items = [
     [t("f_status"), `<span class="badge ${lead.status||'new'}">${t('status_'+(lead.status||'new'))}</span>`],
     [t("f_rating"), `<span class="badge ${lead.rating||'warm'}">${t('rating_'+(lead.rating||'warm'))}</span>`],
+    [t("f_country"), (() => { const iso = detectCountry(lead.phone) || lead.country; return iso ? `${flagOf(iso)} ${escapeHtml(countryName(iso))}` : "—"; })()],
     [t("f_project"), escapeHtml(lead.project || "—")],
     [t("f_interest"), escapeHtml(lead.interest || "—")],
     [t("f_category"), lead.category ? t('category_'+lead.category) : "—"],
@@ -7576,23 +7686,7 @@ function renderDetailOverview(lead){
     <div class="ov-item"><div class="ov-label">${label}</div><div class="ov-value">${val}</div></div>
   `).join("");
 
-  const extraWrap = document.getElementById("detailExtraPhones");
-  if (canSeeLeadPhone(lead) && Array.isArray(lead.extraPhones) && lead.extraPhones.length) {
-    extraWrap.style.display = "block";
-    extraWrap.innerHTML = `<div class="ov-label" style="margin-bottom:6px;">${t("f_extra_phones")}</div>` + lead.extraPhones.map(p => `
-      <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(36,64,111,.08); font-size:12.5px;">
-        <span style="color:var(--ivory); font-weight:700;">${escapeHtml(p)}</span>
-        <div class="mini-contact">
-          <button type="button" class="icon-btn call" data-extra-call="${escapeHtml(p)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.79.65 2.65a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.43-1.42a2 2 0 0 1 2.11-.45c.86.31 1.75.53 2.65.65A2 2 0 0 1 22 16.92z"/></svg></button>
-          <button type="button" class="icon-btn whatsapp" data-extra-whatsapp="${escapeHtml(p)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2z"/></svg></button>
-        </div>
-      </div>`).join("");
-    extraWrap.querySelectorAll("[data-extra-call]").forEach(btn => btn.addEventListener("click", () => doCall(btn.dataset.extraCall, DETAIL_LEAD_ID)));
-    extraWrap.querySelectorAll("[data-extra-whatsapp]").forEach(btn => btn.addEventListener("click", () => openTemplatePicker(btn.dataset.extraWhatsapp, DETAIL_LEAD_ID)));
-  } else {
-    extraWrap.style.display = "none";
-    extraWrap.innerHTML = "";
-  }
+  renderExtraPanel(lead);
 }
 
 function hasProfileTabAccess(){
