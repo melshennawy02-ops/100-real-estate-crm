@@ -575,6 +575,74 @@ html[dir="ltr"] .toggle-switch input:checked + .ts-slider::before{ transform:tra
 .leader-card{ position:relative; overflow:hidden; background:linear-gradient(160deg,#fff,#FBF1CF) !important; }
 .leader-card .trophy-art{ position:absolute; inset-inline-end:8px; top:8px; width:78px; mix-blend-mode:multiply; pointer-events:none; opacity:.95; -webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent); mask-image:radial-gradient(closest-side,#000 82%,transparent); }
 @media (max-width:700px){ .stage-grid{ grid-template-columns:repeat(3,1fr); gap:9px; } .stage-card{ padding:9px 9px; min-height:80px; } .stage-card .lbl{ font-size:11.5px; } .stage-card .val{ font-size:22px; } .stage-card .stage-ico{ height:46px; } .stat-card-v2.has-art .sc-value{ font-size:30px; } }
+
+/* ---- Leads page: toolbar, chips, filter sheet, compact cards ---- */
+.lead-toolbar{ display:flex; gap:8px; margin-bottom:10px; }
+.lead-toolbar #leadSearch{ flex:1; min-width:0 !important; border-radius:14px !important; padding:11px 14px !important; background:#fff !important; border:1px solid var(--navy-line) !important; }
+.lead-fbtn{ position:relative; width:46px; border-radius:14px; background:var(--nv1); color:var(--gd1); font-size:19px; display:flex; align-items:center; justify-content:center; border:1px solid var(--gd2); }
+.lead-fbtn i{ position:absolute; top:-6px; inset-inline-start:-6px; background:#A6392C; color:#fff; font-size:10px; font-style:normal; font-weight:800; border-radius:10px; padding:1px 6px; }
+.lead-chips{ display:flex; gap:7px; overflow-x:auto; padding:2px 0 10px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.lead-chips::-webkit-scrollbar{ display:none; }
+.lead-chip{ white-space:nowrap; background:#fff; border:1px solid var(--navy-line); border-radius:999px; padding:6px 14px; font-size:12px; font-weight:700; color:var(--ivory); flex-shrink:0; }
+.lead-chip.on{ background:linear-gradient(180deg,var(--gd1),var(--gd2)); color:#0A1631; border-color:var(--gd2); }
+.lead-summary{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.lead-summary a{ color:var(--gold); font-weight:800; font-size:12px; white-space:nowrap; }
+.lead-sheet-dim{ display:none; }
+.lead-sheet{ display:none; margin:0 0 12px; padding:14px; border:1px dashed var(--gd2); border-radius:16px; background:#fff; }
+.lead-sheet.open{ display:block; }
+.lead-sheet-grab{ display:none; }
+.lead-sheet-head{ display:flex; justify-content:space-between; align-items:center; font-weight:800; color:var(--ivory); margin-bottom:10px; }
+.lead-sheet-clear{ background:none; color:var(--gold); font-weight:800; font-size:12px; }
+.lead-sheet-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.lead-sheet-grid select, .lead-sheet-grid .adv-date{ width:100%; max-width:none !important; min-width:0; }
+.lead-sheet-grid select, .lead-sheet-grid input[type=date]{ background:var(--navy) !important; border:1px solid var(--navy-line) !important; border-radius:12px !important; padding:10px 11px !important; font-size:12.5px !important; color:var(--ivory) !important; width:100%; }
+.lead-sheet-grid .adv-date{ flex-direction:column; align-items:stretch; gap:3px; }
+.lead-sheet-checks{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-top:10px; }
+.lead-sheet-seln{ margin-top:10px; padding:10px; border:1px dashed var(--navy-line); border-radius:12px; text-align:center; }
+.lead-sheet-foot{ margin-top:12px; }
+.lead-sheet-foot .btn-gold{ width:100%; justify-content:center; padding:12px; border-radius:14px; font-size:14px; }
+.lead-cards{ display:none; }
+.lcard{ background:linear-gradient(160deg,#fff,#FBF6E6); border:1px solid #D9BC6A; border-radius:16px; padding:11px 12px; margin-bottom:9px; box-shadow:0 3px 10px rgba(10,22,49,.06); }
+.lc-r1{ display:flex; align-items:center; gap:8px; }
+.lc-cb{ width:18px; height:18px; flex-shrink:0; accent-color:var(--gd3); }
+.lc-name{ flex:1; font-weight:800; font-size:14.5px; color:#0A1631; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lc-phone{ margin:6px 0 4px; font-size:13px; color:var(--ivory); display:flex; gap:6px; align-items:center; }
+.lc-meta{ display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; color:var(--slate); align-items:center; }
+.lc-meta b{ color:var(--gold); }
+.lc-acts{ display:flex; gap:8px; margin-top:9px; align-items:center; position:relative; }
+.lc-acts .ab{ flex:1; height:38px; border-radius:12px; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:4px; border:none; }
+.lc-acts .ab.c{ background:linear-gradient(180deg,var(--gd1),var(--gd2)); color:#0A1631; }
+.lc-acts .ab.w{ background:#1FA855; color:#fff; }
+.lc-acts .ab.s{ background:var(--nv2); color:#fff; }
+.more-menu{ position:relative; flex:0 0 38px; }
+.more-menu summary{ list-style:none; height:38px; border-radius:12px; background:#fff; border:1px solid #D9BC6A; display:flex; align-items:center; justify-content:center; font-size:18px; color:#0A1631; cursor:pointer; }
+.more-menu summary::-webkit-details-marker{ display:none; }
+.more-pop{ position:absolute; bottom:44px; inset-inline-start:0; background:#fff; border:1px solid #D9BC6A; border-radius:12px; box-shadow:0 8px 20px rgba(10,22,49,.2); padding:6px; z-index:5; min-width:120px; }
+.more-pop button{ display:block; width:100%; text-align:start; background:none; padding:9px 10px; font-size:13px; font-weight:700; color:#0A1631; border-radius:8px; }
+.more-pop button:hover{ background:#FBF3D9; }
+@media (max-width:700px){
+  .lead-table-wrap{ display:none; }
+  .lead-cards{ display:block; }
+  .lead-sheet-dim.open{ display:block; position:fixed; inset:0; background:rgba(10,22,49,.6); z-index:79; }
+  .lead-sheet{ position:fixed; left:0; right:0; bottom:0; margin:0; z-index:80; border:none; border-top:3px solid var(--gd2); border-radius:24px 24px 0 0; max-height:82vh; overflow-y:auto; padding:12px 14px 18px; box-shadow:0 -12px 30px rgba(0,0,0,.35); }
+  .lead-sheet-grab{ display:block; width:44px; height:5px; border-radius:3px; background:var(--navy-line); margin:0 auto 10px; }
+  .lead-sheet-grid{ grid-template-columns:1fr 1fr; }
+  .lead-sheet-foot{ position:sticky; bottom:-18px; background:#fff; padding-top:8px; }
+}
+
+/* pipeline sheet: inline on desktop, bottom sheet on phones */
+.pipe-sheet .lead-sheet-head{ display:none; }
+.pipe-sheet.lead-sheet{ display:block; border:none; padding:0; margin:0 0 6px; background:transparent; }
+.pipe-sheet .lead-sheet-foot{ display:none; }
+@media (max-width:700px){
+  .pipe-sheet.lead-sheet{ display:none; padding:12px 14px 18px; background:#fff; }
+  .pipe-sheet.lead-sheet.open{ display:block; }
+  .pipe-sheet .lead-sheet-head{ display:flex; }
+  .pipe-sheet .lead-sheet-foot{ display:block; }
+  .pipe-sheet .pipe-filter-bar{ flex-direction:column; align-items:stretch; }
+  .pipe-sheet .pipe-filter-field{ min-width:0 !important; width:100%; }
+}
+@media (min-width:701px){ #pipeFilterBtn{ display:none; } }
 </style>
 </head>
 <body>
@@ -1870,6 +1938,7 @@ const I18N = {
     dash_layout: "شكل الصفحة", dash_layout_classic: "كلاسيك", dash_layout_grid: "شبكة", dash_layout_focus: "تركيز", dash_layout_compact: "مدمج", pipe_view_funnel: "قمع المبيعات", my_rank: "ترتيبك", my_actions: "أكشنات",
     funnel_title: "قمع المبيعات", funnel_conv: "نسبة التحويل من المرحلة السابقة",
     f_country: "الدولة",
+    lead_filters: "الفلاتر", lead_apply: "تطبيق", lead_clear_all: "مسح الكل", lead_active_n: "فلتر مفعّل",
     pipe_filter_from: "من تاريخ", pipe_filter_to: "إلى تاريخ", pipe_page_size: "عدد المعروض", pipe_all_stages: "كل المسارات", pipe_all_agents: "كل المستخدمين", pipe_selected_count: "محدد",
     pipe_clear_filters: "مسح الفلاتر", pipe_showing: "عرض", pipe_of: "من", pipe_results: "نتيجة", pipe_page: "صفحة", pipe_prev: "السابق", pipe_next: "التالي",
     pipe_saved_views: "عروض محفوظة", pipe_select_view: "-- اختر عرض --", pipe_save_view: "حفظ العرض الحالي", pipe_delete_view: "حذف العرض",
@@ -2177,6 +2246,7 @@ const I18N = {
     dash_layout: "Layout", dash_layout_classic: "Classic", dash_layout_grid: "Grid", dash_layout_focus: "Focus", dash_layout_compact: "Compact", pipe_view_funnel: "Funnel", my_rank: "Your rank", my_actions: "actions",
     funnel_title: "Sales funnel", funnel_conv: "Conversion from previous stage",
     f_country: "Country",
+    lead_filters: "Filters", lead_apply: "Apply", lead_clear_all: "Clear all", lead_active_n: "active filters",
     pipe_filter_from: "From Date", pipe_filter_to: "To Date", pipe_page_size: "Rows per page", pipe_all_stages: "All Stages", pipe_all_agents: "All Users", pipe_selected_count: "selected",
     pipe_clear_filters: "Clear Filters", pipe_showing: "Showing", pipe_of: "of", pipe_results: "results", pipe_page: "Page", pipe_prev: "Previous", pipe_next: "Next",
     pipe_saved_views: "Saved Views", pipe_select_view: "-- Select a view --", pipe_save_view: "Save Current View", pipe_delete_view: "Delete View",
@@ -2898,6 +2968,25 @@ function renderView(immediate){
   }, 250);
 }
 function flushPendingRender(){ if (RENDER_PENDING && !isHeavyModalOpen()) { RENDER_PENDING = false; renderViewNow(); } }
+function enhanceTables(root){
+  (root || document).querySelectorAll(".content .table-scroll table:not(.rt)").forEach(tb => {
+    const heads = Array.from(tb.querySelectorAll("thead th")).map(th => th.textContent.trim());
+    if (!heads.length) return;
+    tb.classList.add("rt");
+    tb.querySelectorAll("tbody tr").forEach(tr => {
+      Array.from(tr.children).forEach((td, i) => { if (td.tagName === "TD" && !td.hasAttribute("data-label") && heads[i]) td.setAttribute("data-label", heads[i]); });
+    });
+  });
+}
+(function(){
+  let timer = null;
+  const start = () => {
+    const c = document.getElementById("content");
+    if (!c) return;
+    new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(() => enhanceTables(), 60); }).observe(c, { childList:true, subtree:true });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
 function renderViewNow(){
   const title = document.getElementById("pageTitle");
   const sub = document.getElementById("pageSub");
@@ -3291,61 +3380,69 @@ function emptyState(title,sub){ return `<div class="empty-state"><span class="ri
 function renderLeads(){
   const unassignedCount = isFullAdmin() ? LEADS.filter(l => !l.assignedTo).length : 0;
   document.getElementById("content").innerHTML = `
-    <div class="panel">
-      <div class="panel-head">
+    <div class="panel lead-panel">
+      <div class="lead-toolbar">
         <input type="text" id="leadSearch" placeholder="${t('search_placeholder')}" value="${escapeHtml(LEAD_SEARCH_QUERY)}" style="flex:1; min-width:200px; background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px; outline:none;">
-        <select id="leadFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px;">
+        <button type="button" class="lead-fbtn" id="leadFilterBtn" aria-label="${t('lead_filters')}">⚙<i id="leadFilterBadge" style="display:none;"></i></button>
+      </div>
+      <div class="lead-chips" id="leadChips"></div>
+      <div style="display:none;"><select id="leadFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px;">
           <option value="all">${t("filter_all")}</option>
           ${STATUSES.map(s => `<option value="${s}" ${LEAD_STATUS_FILTER===s?'selected':''}>${t('status_'+s)}</option>`).join("")}
-        </select>
-        <select id="leadCategoryFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px;">
+        </select></div>
+      <div class="lead-sheet-dim" id="leadSheetDim"></div>
+      <div class="lead-sheet" id="leadFilterSheet">
+        <div class="lead-sheet-grab"></div>
+        <div class="lead-sheet-head"><span>${t('lead_filters')}</span><button type="button" class="lead-sheet-clear" id="leadClearAdv">${t('lead_clear_all')}</button></div>
+        <div class="lead-sheet-grid">
+          <select id="leadCategoryFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px;">
           <option value="all">${t("f_category")}: ${t("filter_all")}</option>
           ${["commercial","investment","residential","other"].map(c => `<option value="${c}" ${LEAD_CATEGORY_FILTER===c?'selected':''}>${t('category_'+c)}</option>`).join("")}
         </select>
-        <select id="leadProjectFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px; max-width:180px;">
+          <select id="leadProjectFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px; max-width:180px;">
           <option value="all">${t("f_project")}: ${t("filter_all")}</option>
           ${[...new Set(visibleLeads().map(l => (l.project||"").trim()).filter(Boolean))].sort().map(pj => `<option value="${escapeHtml(pj)}" ${LEAD_PROJECT_FILTER===pj?'selected':''}>${escapeHtml(pj)}</option>`).join("")}
         </select>
-        <select id="leadsPageSizeSelect" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px;">
-          ${[25,50,100,200].map(n => `<option value="${n}" ${LEADS_PAGE_SIZE===n?'selected':''}>${t("pipe_page_size")}: ${n}</option>`).join("")}
-        </select>
-        <span class="agent-filter-toggle" id="agentFilterToggle">${t("filter_by_agent")} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span>
-        ${isFullAdmin() ? `<button type="button" class="btn-outline" id="btnUnassignedFilter" style="border-color:${unassignedCount?'var(--danger)':'var(--navy-line)'}; color:${unassignedCount?'var(--danger)':'var(--slate)'};">⚠ ${t("unassigned_leads")} (${unassignedCount})</button>` : ""}
-      </div>
-      <div class="adv-filter-row" id="leadAdvRow">
-        <select id="leadCreatorFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;">
+          <select id="leadCreatorFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;">
           <option value="all">${t("f_creator")}: ${t("filter_all")}</option>
           ${AGENTS.map(a => `<option value="${a.id}" ${LEAD_CREATOR_FILTER===a.id?'selected':''}>${escapeHtml(a.name||a.email)}</option>`).join("")}
         </select>
-        <select id="leadSourceFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;">
+          <select id="leadSourceFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;">
           <option value="all">${t("f_source_all")}</option>
           ${["facebook","tiktok","whatsapp","website","referral","walkin","call","other"].map(x => `<option value="${x}" ${LEAD_SOURCE_FILTER===x?'selected':''}>${t('source_'+x)}</option>`).join("")}
         </select>
-        <select id="leadRatingFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;">
+          <select id="leadRatingFilter" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;">
           <option value="all">${t("f_rating_all")}</option>
           ${["hot","warm","cold"].map(x => `<option value="${x}" ${LEAD_RATING_FILTER===x?'selected':''}>${t('rating_'+x)}</option>`).join("")}
         </select>
-        <label class="adv-date"><span>${t("pipe_filter_from")}</span><input type="date" id="leadFromDate" value="${LEAD_FROM}" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;"></label>
-        <label class="adv-date"><span>${t("pipe_filter_to")}</span><input type="date" id="leadToDate" value="${LEAD_TO}" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;"></label>
-        <label class="adv-check"><input type="checkbox" id="leadNoActionFilter" ${LEAD_NOACTION?"checked":""}> ${t("no_action_filter")}</label>
-        <button type="button" class="btn-outline" id="leadClearAdv">${t("clear_filters")}</button>
-        ${canBulkReassign() ? selectNControlHtml("leadSelectN") : ""}
-      </div>
-      <div class="agent-filter-row" id="agentFilterRow" style="display:none;">
+          <label class="adv-date"><span>${t("pipe_filter_from")}</span><input type="date" id="leadFromDate" value="${LEAD_FROM}" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;"></label>
+          <label class="adv-date"><span>${t("pipe_filter_to")}</span><input type="date" id="leadToDate" value="${LEAD_TO}" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 12px; border-radius:8px; font-size:13px;"></label>
+          <select id="leadsPageSizeSelect" style="background:var(--navy); border:1px solid var(--navy-line); color:var(--ivory); padding:10px 14px; border-radius:8px; font-size:13px;">
+          ${[25,50,100,200].map(n => `<option value="${n}" ${LEADS_PAGE_SIZE===n?'selected':''}>${t("pipe_page_size")}: ${n}</option>`).join("")}
+        </select>
+        </div>
+        <div class="lead-sheet-checks">
+          <label class="adv-check"><input type="checkbox" id="leadNoActionFilter" ${LEAD_NOACTION?"checked":""}> ${t("no_action_filter")}</label>
+          ${isFullAdmin() ? `<button type="button" class="btn-outline" id="btnUnassignedFilter" style="border-color:${unassignedCount?'var(--danger)':'var(--navy-line)'}; color:${unassignedCount?'var(--danger)':'var(--slate)'};">⚠ ${t("unassigned_leads")} (${unassignedCount})</button>` : ""}
+          <span class="agent-filter-toggle" id="agentFilterToggle">${t("filter_by_agent")} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span>
+        </div>
+        <div class="agent-filter-row" id="agentFilterRow" style="display:none;">
         ${AGENTS.map(a => `<button type="button" class="agent-filter-btn" data-agent="${a.id}">${escapeHtml(a.name||a.email)}</button>`).join("")}
       </div>
+        ${canBulkReassign() ? `<div class="lead-sheet-seln">${selectNControlHtml("leadSelectN")}</div>` : ""}
+        <div class="lead-sheet-foot"><button type="button" class="btn-gold" id="leadSheetApply">${t('lead_apply')}</button></div>
+      </div>
       <div id="bulkBar" style="display:none;"></div>
-      <div id="leadsTableWrap" style="margin-top:16px;"></div>
+      <div id="leadsTableWrap" style="margin-top:12px;"></div>
     </div>`;
+  buildLeadChips();
+  document.getElementById("leadFilterBtn").addEventListener("click", () => toggleLeadSheet());
+  document.getElementById("leadSheetDim").addEventListener("click", () => toggleLeadSheet(false));
+  document.getElementById("leadSheetApply").addEventListener("click", () => toggleLeadSheet(false));
   document.getElementById("leadSearch").addEventListener("input", filterLeadsView);
   document.getElementById("leadFilter").addEventListener("change", filterLeadsView);
   ["leadCreatorFilter","leadSourceFilter","leadRatingFilter","leadFromDate","leadToDate","leadNoActionFilter"].forEach(id => document.getElementById(id).addEventListener("change", () => filterLeadsView()));
-  document.getElementById("leadClearAdv").addEventListener("click", () => {
-    LEAD_CREATOR_FILTER = LEAD_SOURCE_FILTER = LEAD_RATING_FILTER = "all"; LEAD_FROM = LEAD_TO = ""; LEAD_NOACTION = false;
-    LEAD_CATEGORY_FILTER = LEAD_PROJECT_FILTER = LEAD_STATUS_FILTER = "all"; LEAD_SEARCH_QUERY = "";
-    SELECTED_FILTER_AGENTS = new Set(); SHOW_UNASSIGNED_ONLY = false;
-    renderLeads();
-  });
+  document.getElementById("leadClearAdv").addEventListener("click", clearLeadFilters);
   if (canBulkReassign()) bindSelectN("leadSelectN", () => leadsFilteredList(), () => filterLeadsView(true));
   document.getElementById("leadCategoryFilter").addEventListener("change", filterLeadsView);
   document.getElementById("leadProjectFilter").addEventListener("change", filterLeadsView);
@@ -3388,6 +3485,48 @@ let LEAD_STATUS_FILTER = "all";
 let LEADS_PAGE_SIZE = 25;
 let LEAD_CATEGORY_FILTER = "all";
 let LEAD_PROJECT_FILTER = "all";
+function toggleLeadSheet(force){
+  const sh = document.getElementById("leadFilterSheet"), dim = document.getElementById("leadSheetDim");
+  if (!sh) return;
+  const open = typeof force === "boolean" ? force : !sh.classList.contains("open");
+  sh.classList.toggle("open", open); dim.classList.toggle("open", open);
+}
+function clearLeadFilters(){
+  LEAD_CREATOR_FILTER = LEAD_SOURCE_FILTER = LEAD_RATING_FILTER = "all"; LEAD_FROM = LEAD_TO = ""; LEAD_NOACTION = false;
+  LEAD_CATEGORY_FILTER = LEAD_PROJECT_FILTER = LEAD_STATUS_FILTER = "all"; LEAD_SEARCH_QUERY = "";
+  SELECTED_FILTER_AGENTS = new Set(); SHOW_UNASSIGNED_ONLY = false;
+  renderLeads();
+}
+function buildLeadChips(){
+  const wrap = document.getElementById("leadChips");
+  if (!wrap) return;
+  wrap.innerHTML = ["all", ...STATUSES].map(st => `<button type="button" class="lead-chip" data-chip="${st}">${st==="all"?t("filter_all"):t("status_"+st)}</button>`).join("");
+  wrap.querySelectorAll("[data-chip]").forEach(b => b.addEventListener("click", () => {
+    document.getElementById("leadFilter").value = b.dataset.chip;
+    filterLeadsView();
+  }));
+}
+function leadCardsHtml(list){
+  const canBulk = canBulkReassign();
+  const canDelete = myRole() === "general_manager";
+  const ar = getLang()==="ar";
+  return list.map(l => {
+    const ow = AGENTS.find(a => a.id === l.assignedTo), cr = AGENTS.find(a => a.id === l.agentId);
+    const iso = l.country || detectCountry(l.phone);
+    const showCr = cr && (!ow || ow.id !== cr.id);
+    return `<div class="lcard">
+      <div class="lc-r1">${canBulk?`<input type="checkbox" class="lead-select-cb lc-cb" value="${l.id}" ${SELECTED_LEAD_IDS.has(l.id)?"checked":""}>`:""}<span class="lc-name row-name-link" data-open="${l.id}">${escapeHtml(l.name||"")}</span><span class="badge ${l.status}">${t('status_'+l.status)}</span></div>
+      <div class="lc-phone">${iso?`<span>${flagOf(iso)}</span>`:""}<span dir="ltr">${escapeHtml(cleanPhoneDisplay(l.phone))}</span></div>
+      <div class="lc-meta"><span>👤 <b>${escapeHtml(ow?(ow.name||ow.email):t("unassigned"))}</b></span>${showCr?`<span>${t("col_added_by")}: ${escapeHtml(cr.name||cr.email)}</span>`:""}<span>🗓 ${fmtDate(l.createdAt)}</span>${l.rating?`<span class="badge ${l.rating}">${t('rating_'+l.rating)}</span>`:""}</div>
+      <div class="lc-acts">
+        <button type="button" class="ab c" data-call="${escapeHtml(l.phone||"")}" data-call-id="${l.id}">📞 ${t('call')}</button>
+        <button type="button" class="ab w" data-whatsapp="${escapeHtml(l.phone||"")}" data-whatsapp-id="${l.id}">${t('whatsapp')}</button>
+        <button type="button" class="ab s" data-sms="${escapeHtml(l.phone||"")}" data-sms-id="${l.id}">${t('sms')}</button>
+        <details class="more-menu"><summary>⋯</summary><div class="more-pop"><button type="button" data-edit="${l.id}">✏ ${ar?"تعديل":"Edit"}</button>${canDelete?`<button type="button" data-delete="${l.id}">🗑 ${ar?"حذف":"Delete"}</button>`:""}</div></details>
+      </div>
+    </div>`;
+  }).join("");
+}
 let LEAD_CREATOR_FILTER = "all", LEAD_SOURCE_FILTER = "all", LEAD_RATING_FILTER = "all", LEAD_FROM = "", LEAD_TO = "", LEAD_NOACTION = false;
 let LEADS_CURRENT_PAGE = 1;
 function leadMatchesQuery(l, q){
@@ -3433,6 +3572,12 @@ function filterLeadsView(keepPage){
   LEAD_NOACTION = document.getElementById("leadNoActionFilter").checked;
   if (keepPage !== true) LEADS_CURRENT_PAGE = 1;
   const filtered = leadsFilteredList();
+  document.querySelectorAll("#leadChips [data-chip]").forEach(b => b.classList.toggle("on", b.dataset.chip === LEAD_STATUS_FILTER));
+  const activeN = [LEAD_CATEGORY_FILTER!=="all", LEAD_PROJECT_FILTER!=="all", LEAD_CREATOR_FILTER!=="all", LEAD_SOURCE_FILTER!=="all", LEAD_RATING_FILTER!=="all", !!LEAD_FROM, !!LEAD_TO, LEAD_NOACTION, SELECTED_FILTER_AGENTS.size>0, SHOW_UNASSIGNED_ONLY].filter(Boolean).length;
+  const badge = document.getElementById("leadFilterBadge");
+  if (badge) { badge.textContent = activeN; badge.style.display = activeN ? "" : "none"; }
+  const applyBtn = document.getElementById("leadSheetApply");
+  if (applyBtn) applyBtn.textContent = t("lead_apply") + " (" + filtered.length + ")";
   const totalPages = Math.max(1, Math.ceil(filtered.length / LEADS_PAGE_SIZE));
   if (LEADS_CURRENT_PAGE > totalPages) LEADS_CURRENT_PAGE = totalPages;
   const startIdx = (LEADS_CURRENT_PAGE-1) * LEADS_PAGE_SIZE;
@@ -3440,14 +3585,17 @@ function filterLeadsView(keepPage){
   const wrap = document.getElementById("leadsTableWrap");
   if (!filtered.length) { wrap.innerHTML = emptyState(t("empty_leads_title"), t("empty_leads_sub")); return; }
   wrap.innerHTML = `
-    <div class="pipe-results-summary">${t("pipe_showing")} ${startIdx+1}–${Math.min(startIdx+LEADS_PAGE_SIZE, filtered.length)} ${t("pipe_of")} ${filtered.length} ${t("pipe_results")}</div>
-    ${leadsTable(pageItems)}
+    <div class="pipe-results-summary lead-summary"><span>${t("pipe_showing")} ${startIdx+1}–${Math.min(startIdx+LEADS_PAGE_SIZE, filtered.length)} ${t("pipe_of")} ${filtered.length} ${t("pipe_results")}</span>${(activeN || LEAD_STATUS_FILTER!=="all" || LEAD_SEARCH_QUERY) ? `<a href="#" id="leadSummaryClear">${t("lead_clear_all")} ✕</a>` : ""}</div>
+    <div class="lead-table-wrap">${leadsTable(pageItems)}</div>
+    <div class="lead-cards">${leadCardsHtml(pageItems)}</div>
     <div class="pipe-pagination">
       <button type="button" class="pipe-page-arrow" id="leadsPrevPage" ${LEADS_CURRENT_PAGE<=1?"disabled":""}>›</button>
       <div class="pipe-page-info">${t("pipe_page")} ${LEADS_CURRENT_PAGE} / ${totalPages}</div>
       <button type="button" class="pipe-page-arrow" id="leadsNextPage" ${LEADS_CURRENT_PAGE>=totalPages?"disabled":""}>‹</button>
     </div>`;
   bindLeadRowEvents();
+  const sc = document.getElementById("leadSummaryClear");
+  if (sc) sc.addEventListener("click", (e) => { e.preventDefault(); clearLeadFilters(); });
   const prevBtn = document.getElementById("leadsPrevPage");
   const nextBtn = document.getElementById("leadsNextPage");
   if (prevBtn) prevBtn.addEventListener("click", () => { if (LEADS_CURRENT_PAGE>1) { LEADS_CURRENT_PAGE--; filterLeadsView(true); } });
@@ -4687,11 +4835,15 @@ function renderPipeline(){
         </div>
       </div>
 
+      <div class="lead-toolbar">
+        <input type="text" id="pipeSearch" placeholder="${t('search_placeholder')}" value="${escapeHtml(PIPE_SEARCH_QUERY)}" style="flex:1; min-width:0; background:#fff; border:1px solid var(--navy-line); color:var(--ivory); padding:11px 14px; border-radius:14px; font-size:13px; outline:none;">
+        <button type="button" class="lead-fbtn" id="pipeFilterBtn" aria-label="${t('lead_filters')}">⚙</button>
+      </div>
+      <div class="lead-sheet-dim" id="pipeSheetDim"></div>
+      <div class="lead-sheet pipe-sheet" id="pipeSheet">
+      <div class="lead-sheet-grab"></div>
+      <div class="lead-sheet-head"><span>${t('lead_filters')}</span></div>
       <div class="pipe-filter-bar" style="margin-bottom:4px;">
-        <div class="pipe-filter-field" style="flex:1; min-width:200px;">
-          <label>${t("search_placeholder")}</label>
-          <input type="text" id="pipeSearch" placeholder="${t('search_placeholder')}" value="${escapeHtml(PIPE_SEARCH_QUERY)}">
-        </div>
         <div class="pipe-filter-field">
           <label>${t("pipe_saved_views")}</label>
           <select id="pipeSavedViewSelect">
@@ -4756,12 +4908,18 @@ function renderPipeline(){
         ${isFullAdmin()?`<button type="button" class="btn-gold" id="pipeExportBtn" style="height:38px;">⬇ ${t("export_pipeline")}</button>`:""}
         ${isFullAdmin()?`<button type="button" class="btn-outline" id="pipeAlertSettingsBtn" style="height:38px;">🔔 ${t("pipe_alert_settings")}</button>`:""}
       </div>
+      <div class="lead-sheet-foot"><button type="button" class="btn-gold" id="pipeSheetApply">${t('lead_apply')}</button></div>
+      </div>
       <div id="pipeAlertSettingsWrap" style="display:none;"></div>
 
       <div id="bulkBar" style="display:none;"></div>
       <div id="pipeResultsWrap"></div>
     </div>`;
 
+  const togglePipeSheet = (force) => { const sh=document.getElementById("pipeSheet"), dim=document.getElementById("pipeSheetDim"); const o = typeof force==="boolean" ? force : !sh.classList.contains("open"); sh.classList.toggle("open",o); dim.classList.toggle("open",o); };
+  document.getElementById("pipeFilterBtn").addEventListener("click", () => togglePipeSheet());
+  document.getElementById("pipeSheetDim").addEventListener("click", () => togglePipeSheet(false));
+  document.getElementById("pipeSheetApply").addEventListener("click", () => togglePipeSheet(false));
   document.getElementById("pipeViewList").addEventListener("click", () => { PIPE_VIEW_MODE="list"; savePipeFilters(); renderPipeline(); });
   document.getElementById("pipeViewFunnel").addEventListener("click", () => { PIPE_VIEW_MODE="funnel"; savePipeFilters(); renderPipeline(); });
   document.getElementById("pipeViewKanban").addEventListener("click", () => { PIPE_VIEW_MODE="kanban"; savePipeFilters(); renderPipeline(); });
