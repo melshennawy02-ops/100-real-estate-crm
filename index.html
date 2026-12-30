@@ -316,7 +316,7 @@ tbody tr:last-child td{ border-bottom:none; }
 .sortable-th{ cursor:pointer; user-select:none; }
 .sortable-th:hover{ color:var(--gold-bright); }
 
-.modal-backdrop{ position:fixed; inset:0; background:rgba(2,6,16,.85); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:100; padding:16px; }
+.modal-backdrop{ position:fixed; inset:0; background:rgba(2,6,16,.85); display:none; align-items:center; justify-content:center; z-index:100; padding:16px; }
 .modal-backdrop.show{ display:flex; }
 .modal{ width:100%; max-width:480px; max-height:90vh; overflow-y:auto; background:linear-gradient(180deg, var(--navy-panel-2), var(--navy-deep)); border:1px solid var(--gold-dim); border-radius:20px; padding:24px 22px; box-shadow:0 25px 50px rgba(60,45,15,.18), 0 0 0 1px rgba(165,121,58,.15); }
 .modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--navy-line); }
@@ -2378,7 +2378,7 @@ async function checkSlaEscalations(){
         assignedAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
       await db.collection("settings").doc("roundRobin").set({ lastAgentId: nextAgent.id }, { merge:true });
-      await logActivity(lead.id, "auto_reassigned", `${t("act_auto_reassigned")} ${(prevAgent&&(prevAgent.name||prevAgent.email))||"—"} → ${nextAgent.name||nextAgent.email}`);
+      logActivity(lead.id, "auto_reassigned", `${t("act_auto_reassigned")} ${(prevAgent&&(prevAgent.name||prevAgent.email))||"—"} → ${nextAgent.name||nextAgent.email}`);
       reassignedCount++;
     } catch(err) { console.error("sla escalation error", err); }
     finally { SLA_PROCESSING.delete(lead.id); }
@@ -2778,7 +2778,7 @@ function attachActivitiesListener(){
     console.error("activities collection group error (falling back to the unindexed full query):", err);
     // Safety net so the dashboard never silently breaks while the index above is missing/building.
     if (activitiesUnsub) activitiesUnsub();
-    activitiesUnsub = db.collectionGroup("activities").onSnapshot(snap => {
+    activitiesUnsub = db.collectionGroup("activities").limit(ACTIVITIES_LIMIT).onSnapshot(snap => {
       ALL_ACTIVITIES = snap.docs.map(d => ({ ...d.data({serverTimestamps:"estimate"}), leadId: d.ref.parent.parent.id }));
       if (currentView === "dashboard") renderView();
     }, err2 => console.error("activities fallback error", err2));
@@ -3033,7 +3033,7 @@ function renderExtraPanel(lead){
       if (dup && dup.leadId !== lead.id) { showDuplicateBlockModal(dup); return; }
       await db.collection("leads").doc(lead.id).update({ extraPhones: firebase.firestore.FieldValue.arrayUnion(num) });
       lead.extraPhones = [...extras, num];
-      await logActivity(lead.id, "updated", `${t("f_extra_phones")}: +${num}`);
+      logActivity(lead.id, "updated", `${t("f_extra_phones")}: +${num}`);
       renderExtraPanel(lead); toast(t("extra_phone_added"));
     } catch(err){ console.error(err); alert(err.message); }
     finally { btn.disabled = false; }
@@ -3860,10 +3860,11 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
         if (!canBulkReassign()) Object.keys(data).forEach(k => { if (!["status","project","extraPhones","whatsappCode"].includes(k)) delete data[k]; });
       }
       const oldAll = [existing.phone, ...(Array.isArray(existing.extraPhones) ? existing.extraPhones : [])].map(normalizePhone);
-      for (const ph of (data.extraPhones || [])) {
-        if (oldAll.includes(normalizePhone(ph))) continue;
-        const dupx = await checkDuplicatePhone(ph);
-        if (dupx && dupx.leadId !== id) { showDuplicateBlockModal(dupx); return; }
+      {
+        const fresh = (data.extraPhones || []).filter(ph => !oldAll.includes(normalizePhone(ph)));
+        const dupsx = await Promise.all(fresh.map(ph => checkDuplicatePhone(ph)));
+        const dupx = dupsx.find(d => d && d.leadId !== id);
+        if (dupx) { showDuplicateBlockModal(dupx); return; }
       }
       if (phoneChanged) {
         const dup = await checkDuplicatePhone(data.phone);
@@ -3873,8 +3874,9 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
       if (phoneChanged) await migratePhoneIndex(existing.phone, data.phone, id, existing);
       toast(t("toast_updated"));
     } else {
-      for (const ph of [data.phone, ...(data.extraPhones||[])].filter(Boolean)) {
-        const dup = await checkDuplicatePhone(ph);
+      {
+        const dups = await Promise.all([data.phone, ...(data.extraPhones||[])].filter(Boolean).map(ph => checkDuplicatePhone(ph)));
+        const dup = dups.find(Boolean);
         if (dup) { showDuplicateBlockModal(dup); return; }
       }
       data.agentId = CURRENT_USER.uid; data.agentEmail = CURRENT_USER.email;
@@ -5323,7 +5325,7 @@ function bindTaskEvents(){
     await db.collection("tasks").doc(taskId).update({done:!done, doneAt: !done ? firebase.firestore.FieldValue.serverTimestamp() : null});
     if (!done) {
       const tk = TASKS.find(x => x.id === taskId);
-      if (tk && tk.leadId) await logActivity(tk.leadId, "task_done", `${t("act_task_done")}: ${tk.title||""}`);
+      if (tk && tk.leadId) logActivity(tk.leadId, "task_done", `${t("act_task_done")}: ${tk.title||""}`);
     }
   }));
   document.querySelectorAll(".task-item [data-open]").forEach(el => el.addEventListener("click", () => openLeadDetail(el.dataset.open)));
@@ -7812,7 +7814,7 @@ document.getElementById("detailNoteAddBtn").addEventListener("click", async () =
   const input = document.getElementById("detailNoteInput");
   const val = input.value.trim();
   if (!val || !DETAIL_LEAD_ID) return;
-  await logActivity(DETAIL_LEAD_ID, "note", val);
+  logActivity(DETAIL_LEAD_ID, "note", val);
   const lead = LEADS.find(l => l.id === DETAIL_LEAD_ID);
   if (lead && lead.phone) updatePhoneIndexComment(lead.phone, val);
   input.value = "";
@@ -7836,8 +7838,8 @@ document.getElementById("quickUpdateBtn").addEventListener("click", async () => 
     const statusChanged = lead.status !== newStatus;
 
     if (statusChanged) await db.collection("leads").doc(DETAIL_LEAD_ID).update({ status: newStatus });
-    if (summary) { await logActivity(DETAIL_LEAD_ID, "note", summary); if (lead.phone) updatePhoneIndexComment(lead.phone, summary); }
-    if (statusChanged) await logActivity(DETAIL_LEAD_ID, "status", t("act_status") + " " + t("status_"+newStatus));
+    if (summary) { logActivity(DETAIL_LEAD_ID, "note", summary); if (lead.phone) updatePhoneIndexComment(lead.phone, summary); }
+    if (statusChanged) logActivity(DETAIL_LEAD_ID, "status", t("act_status") + " " + t("status_"+newStatus));
 
     // Finish any open follow-ups for this lead when a new one is scheduled or the lead is closed
     if (followupDt || ["won","rental","resale","lost"].includes(newStatus)) {
@@ -7860,7 +7862,7 @@ document.getElementById("quickUpdateBtn").addEventListener("click", async () => 
         agentId: CURRENT_USER.uid,
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
-      await logActivity(DETAIL_LEAD_ID, "task", t("act_followup_scheduled") + " " + fmtTaskDue(followupDt));
+      logActivity(DETAIL_LEAD_ID, "task", t("act_followup_scheduled") + " " + fmtTaskDue(followupDt));
     }
 
     document.getElementById("detailStatus").value = newStatus;
@@ -7927,13 +7929,13 @@ document.getElementById("detailForm").addEventListener("submit", async (e) => {
       }
     }
     await db.collection("leads").doc(id).update(data);
-    if (phoneChanged) { await migratePhoneIndex(lead.phone, data.phone, id, lead); await logActivity(id, "updated", `${t("act_phone_changed")}: ${lead.phone||"—"} → ${data.phone}`); }
+    if (phoneChanged) { await migratePhoneIndex(lead.phone, data.phone, id, lead); logActivity(id, "updated", `${t("act_phone_changed")}: ${lead.phone||"—"} → ${data.phone}`); }
     if (statusChanged) {
       let msg = t("act_status") + " " + t("status_"+newStatus);
       if (newStatus === "lost" && data.lostReason) msg += " (" + t("lost_"+data.lostReason) + ")";
-      await logActivity(id, "status", msg);
+      logActivity(id, "status", msg);
     }
-    else await logActivity(id, "updated", t("act_updated"));
+    else logActivity(id, "updated", t("act_updated"));
     toast(t("toast_updated"));
     closeModal("leadDetailModal");
   } catch(err){ console.error(err); alert(err.message); }
